@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import logging
 import random
-from collections import deque
-from typing import Deque
 
 import numpy as np
 
@@ -50,18 +48,3 @@ class EpsilonSchedule:
         if self.value > self.minimum:
             self.value = max(self.minimum, self.value * self.decay)
         return self.value
-
-
-class FpsMeter:
-    """Rolling average of frames per second over the last ``window`` frames."""
-
-    def __init__(self, window: int = 60) -> None:
-        self._frame_times: Deque[float] = deque(maxlen=window)
-
-    def add(self, frame_seconds: float) -> None:
-        self._frame_times.append(frame_seconds)
-
-    @property
-    def fps(self) -> float:
-        total = sum(self._frame_times)
-        return len(self._frame_times) / total if total > 0 else 0.0

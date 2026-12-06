@@ -19,10 +19,10 @@ def test_sample_shapes_and_dtypes():
     buf = ReplayBuffer(capacity=10, seed=0)
     for i in range(6):
         buf.add(_frame(i), i % 3, float(i), _frame(i + 1), i == 5)
-    states, actions, rewards, next_states, dones = buf.sample(4)
+    states, actions, rewards, next_states, terminals = buf.sample(4)
     assert states.shape == (4, 4, 4, 3) and states.dtype == np.uint8
     assert next_states.shape == (4, 4, 4, 3)
-    assert actions.shape == rewards.shape == dones.shape == (4,)
+    assert actions.shape == rewards.shape == terminals.shape == (4,)
 
 
 def test_sample_more_than_available_raises():

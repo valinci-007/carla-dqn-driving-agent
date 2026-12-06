@@ -13,7 +13,7 @@ Batch = Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]
 
 
 class ReplayBuffer:
-    """Fixed-size FIFO store of ``(state, action, reward, next_state, done)`` transitions.
+    """Fixed-size FIFO store of ``(state, action, reward, next_state, terminated)`` transitions.
 
     The environment thread adds transitions while a background thread samples
     them, so every access goes through a lock. States are kept as ``uint8`` images
@@ -37,22 +37,22 @@ class ReplayBuffer:
         action: int,
         reward: float,
         next_state: np.ndarray,
-        done: bool,
+        terminated: bool,
     ) -> None:
         with self._lock:
-            self._items.append((state, action, reward, next_state, done))
+            self._items.append((state, action, reward, next_state, terminated))
 
     def sample(self, batch_size: int) -> Batch:
-        """Return a random batch as ``(states, actions, rewards, next_states, dones)``."""
+        """Return a random batch as ``(states, actions, rewards, next_states, terminals)``."""
         with self._lock:
             if len(self._items) < batch_size:
                 raise ValueError("Not enough transitions to sample from")
             batch = self._rng.sample(list(self._items), batch_size)
-        states, actions, rewards, next_states, dones = zip(*batch)
+        states, actions, rewards, next_states, terminals = zip(*batch)
         return (
             np.stack(states),
             np.asarray(actions, dtype=np.int64),
             np.asarray(rewards, dtype=np.float32),
             np.stack(next_states),
-            np.asarray(dones, dtype=np.float32),
+            np.asarray(terminals, dtype=np.float32),
         )

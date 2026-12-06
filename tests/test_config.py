@@ -10,7 +10,12 @@ DEFAULT_YAML = Path(__file__).resolve().parents[1] / "configs" / "default.yaml"
 def test_default_yaml_loads_and_validates():
     cfg = load_config(DEFAULT_YAML)
     assert cfg.env.n_actions == 3
-    assert cfg.observation_shape == (480, 640, 3)
+    assert cfg.observation_shape == (96, 128, 4)   # 4 stacked grayscale frames
+
+
+def test_colour_frames_triple_the_channels():
+    cfg = load_config(DEFAULT_YAML, {"observation.grayscale": False})
+    assert cfg.observation_shape == (96, 128, 12)
 
 
 def test_overrides_are_applied_with_types():
@@ -28,3 +33,13 @@ def test_unknown_override_key_is_rejected():
 def test_invalid_combination_is_rejected():
     with pytest.raises(ValueError):
         load_config(None, {"agent.batch_size": 5000})
+
+
+def test_xception_rejects_tiny_observations():
+    with pytest.raises(ValueError):
+        load_config(None, {"model.architecture": "xception", "observation.width": 64})
+
+
+def test_config_round_trips_through_dict():
+    cfg = load_config(DEFAULT_YAML)
+    assert cfg.to_dict()["reward"]["collision_penalty"] == cfg.reward.collision_penalty
