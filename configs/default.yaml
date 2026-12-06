@@ -1,0 +1,55 @@
+# Default settings. Any key left out falls back to the default in src/carla_dqn/config.py.
+
+carla:
+  host: localhost
+  port: 2000
+  timeout_s: 10.0
+  vehicle_filter: model3
+  spawn_retries: 10
+
+camera:
+  width: 640
+  height: 480
+  fov: 110
+  x: 2.5
+  z: 0.7
+
+env:
+  episode_seconds: 10.0
+  settle_seconds: 4.0
+  camera_timeout_s: 10.0
+  throttle: 1.0
+  steer_amount: 1.0
+  steer_actions: [-1.0, 0.0, 1.0]   # left, straight, right
+  show_preview: false
+
+reward:
+  collision_penalty: -200.0
+  min_speed_kmh: 50.0
+  slow_penalty: -1.0
+  fast_reward: 1.0
+
+model:
+  architecture: xception            # xception | cnn_64x3
+  learning_rate: 0.001
+  loss: mse
+
+agent:
+  discount: 0.99
+  replay_memory_size: 5000
+  min_replay_memory_size: 1000
+  batch_size: 16
+  target_update_every_episodes: 5
+
+training:
+  episodes: 500
+  epsilon_start: 1.0
+  epsilon_decay: 0.99
+  epsilon_min: 0.001
+  random_action_fps: 60
+  aggregate_stats_every: 10
+  min_avg_reward_to_save: -200.0
+  trainer_sleep_s: 0.01
+  seed: 1
+  models_dir: models
+  logs_dir: logs

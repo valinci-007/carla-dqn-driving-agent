@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "carla-dqn-driving-agent"
+version = "0.1.0"
+description = "Deep Q-learning agent that learns to drive without collisions in the CARLA simulator"
+readme = "README.md"
+requires-python = ">=3.8,<3.11"
+dependencies = [
+    "tensorflow>=2.13",
+    "numpy>=1.23",
+    "opencv-python>=4.7",
+    "PyYAML>=6.0",
+    "tqdm>=4.65",
+    "carla==0.9.15",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff>=0.4"]
+
+[project.scripts]
+carla-dqn-train = "carla_dqn.cli:train_main"
+carla-dqn-evaluate = "carla_dqn.cli:evaluate_main"
+carla-dqn-demo = "carla_dqn.cli:demo_main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
